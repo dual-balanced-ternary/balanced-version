@@ -50,9 +50,12 @@
           :schema $ quote $ Fn (-> respo.dom/DomElement) (:features :js-ffi)
         'reload! $ %{} 'CodeEntry (:doc |)
           :code $ quote $ defn reload! ()
-            if (js-nullish? build-errors)
-              do (clear-cache!) (render-app!) (hud! |ok~ |Ok)
-              hud! |error build-errors
+            let
+                hud $ js-cast hud! $ Fn String String (-> Unit)
+                err-val $ js-value:from build-errors
+              if (js-value:nullish? err-val)
+                do (clear-cache!) (render-app!) (hud |ok~ |Ok)
+                hud |error $ .unwrap-or (js-value:as-string err-val) "|Build error"
             , &unit
           :examples $ []
           :schema $ quote $ Fn (-> Unit) (:features :io :js-ffi :state)
